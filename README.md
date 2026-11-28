@@ -2,6 +2,25 @@
 
 20260488 Darija Avramoska
 
+## Outliers and anomaly detection
+
+### Q1: Will the anomaly score improve the model?
+My predictions are that the anomaly score will not improve the model accuracy a lot, because most of the data points fall in the usual range and the model is important to find the patterns, only few data points that are not usual will not change the predictions of the model. 
+
+### Q2: Are the people who reoffend the outliers?
+I think yes, because these are the people that have large number of prior offenses and differ the most from the usual pattern.
+
+### Q3: How often do the most unusual people (e.g. the top 5% by score) reoffend, compared with everyone else?
+
+Checking both the anomaly scores with isolation forest and LOF (they produced similar results), the top 5% reoffend more comparing to everyone else. 
+Isolation Forest (top 5%: 0.498615 vs 0.448125)
+LOF(top 5%: 0.475138 vs 0.449358)
+
+### Q4: Did the score help, and why (or why not)?
+
+Running the models with anomaly score did not improve the score. The corrected paired test there were not significant difference, but the model without outlier methods scored 0.709 (without tunning) and the model with scored 0.703 similar for both isolation forest and LOF
+
+
 ## Imputer Selection and Final Prediction
 
 After testing the models with different imputers and without hyperparameters tunning, KNN had the highest mean accuracy, but the difference was not statistically significant from the others, so the data can't separate the methods. The final tunning of the best model (hist gradient boosting) achieved highest roc_auc (0.726) with median imputation method.

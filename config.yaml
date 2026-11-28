@@ -81,6 +81,12 @@ preprocessing:
     max_iter: 100                                    # iterative, random_forest
     n_estimators: 15                                # random_forest (trees per column)
 
+anomaly:
+    "method": "none"    # none | isolation_forest | lof
+    "n_neighbors": 20               # lof: larger than the largest group of identical rows
+    "random_state": 42              # isolation_forest
+
+
 model:
   type: "hist_gradient_boosting"     # dummy | logistic_regression | decision_tree | random_forest | oblique_random_forest | adaboost | gradient_boosting | hist_gradient_boosting | xgboost
   params:
@@ -107,7 +113,7 @@ feature_selection:
     select__min_votes: {type: int, low: 1, high: 3}
 
 tuning:
-  enabled: true
+  enabled: false
   n_trials: 30
   n_splits: 5                                       # folds that score each candidate
   random_state: 42                                  # seeds the sampler and those folds
