@@ -18,7 +18,7 @@ LOF(top 5%: 0.475138 vs 0.449358)
 
 ### Q4: Did the score help, and why (or why not)?
 
-Running the models with anomaly score did not improve the score. The corrected paired test there were not significant difference, but the model without outlier methods scored 0.709 (without tunning) and the model with scored 0.703 similar for both isolation forest and LOF
+Running the models with anomaly score did not improve the score. The corrected paired test there were not significant difference, but the model without outlier methods scored 0.709 (without tunning) and the model with scored 0.703 similar for both isolation forest and LOF. This agrees with Q3, the most unusual people reoffend only slightly more often, so the score adds little beyond the features the model already has.
 
 
 ## Imputer Selection and Final Prediction
