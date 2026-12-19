@@ -105,15 +105,24 @@ output:
   scoreboard: "results/runs.csv"
   model_path: "models/model.joblib"
 
+explain:
+  enabled: True
+  n_rows: 1000              # development rows SHAP explains for the global plots
+  n_background: 100         # rows that define "the average person" for SHAP
+  n_repeats: 5              # permutation importance: shuffles per column and fold
+  lime_num_features: 5      # features LIME's local linear model may use
+  random_state: 42
+  ids: [9783, 2656]         # values of diagnostics.id_column; ids not in the development set are skipped
+
 feature_selection:
-  enabled: true
+  enabled: false
   min_votes: 2                                      # 1 (keep almost all) .. 3 (keep only unanimous)
   random_state: 42
   search_space:                                     # tuned together with the model when tuning is on
     select__min_votes: {type: int, low: 1, high: 3}
 
 tuning:
-  enabled: false
+  enabled: true
   n_trials: 30
   n_splits: 5                                       # folds that score each candidate
   random_state: 42                                  # seeds the sampler and those folds

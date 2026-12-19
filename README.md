@@ -2,6 +2,15 @@
 
 20260488 Darija Avramoska
 
+## Explaining the model
+
+The 3 most important features are the same for permutation importance and SHAP, priors_count, age and age_cat. 
+
+We compare the results of SHAP and LIME for 2 people with ids 9783 and 2656. 
+For person 9783, the model predicts a probability of 0.76, above average probability, because the person has six prior offences and is 23 years old. LIME agrees that a high prior count and a young age increase the probability. Its local model predicts 0.86, but its fidelity is R2 = 0.69, which is moderate.
+While for person 2656, the model predicts 0.20. SHAP shows that being 58 years old and having one prior offence reduce the probability. This matches with LIME resuts which predicts 0.24. Its fidelity is only R2 = 0.19, which is low, so this LIME explanation is not reliable enough to trust as a precise description of the model's decision.
+Overall, SHAP and LIME agree on the main directions of the explanations for both people. However, LIME's fidelity is moderate for the high-probability person and low for the low-probability person. The explanations are therefore helpful for a general interpretation, but they should not be treated as exact explanations of the model.
+
 ## Outliers and anomaly detection
 
 ### Q1: Will the anomaly score improve the model?

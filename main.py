@@ -19,6 +19,7 @@ from src.preprocessing import (
 from sklearn.model_selection import StratifiedKFold
 from src.tuning import tune_pipeline, nested_cross_validate, tuning_report
 from src.results import save_scores
+from src.explain import explain_global, explain_rows
 
 
 def load_config(path: str = "config.yaml") -> dict:
@@ -34,6 +35,7 @@ def main(config_path: str = "config.yaml"):
     df_raw = load_data(config["data"]["path"])
     df_clean = clean_dataset(df_raw, config["diagnostics"])
     df_clean = drop_duplicate_rows(df_clean, config["diagnostics"].get("id_column"))
+    ids = df_clean[config["diagnostics"]["id_column"]]
 
     mnar_sources = config["preprocessing"].get("mnar_indicator_sources", [])
     X, y, extras = split_features_target(df_clean, config["data"], mnar_sources)
@@ -57,6 +59,9 @@ def main(config_path: str = "config.yaml"):
     anomaly_method = anomaly_config.get("method", "none")
     scorers = build_scorers(metrics)
     n_jobs = cv_config.get("n_jobs", 1)
+    explain = config.get("explain") or {}
+    explain_enabled = explain.get("enabled", False)
+    explain_ids = explain.get("ids", [])
     print(f"Model: {model_type}   |   selection metric: {selection_metric}   |   "
           f"{cv_config['n_splits']}-fold CV   |   feature selection: "
           f"{'min_votes ' + str(selection_config.get('min_votes', 2)) if selection_enabled else 'off'}   |   "
@@ -125,7 +130,7 @@ def main(config_path: str = "config.yaml"):
     if new_path:
         df_new_raw = load_data(new_path)
         df_new = clean_dataset(df_new_raw, config["diagnostics"])   # no drop_duplicate_rows
-        ids = df_new[config["diagnostics"]["id_column"]].values
+        new_ids = df_new[config["diagnostics"]["id_column"]].values
 
         X_new, _, _ = split_features_target(df_new, config["data"], mnar_sources)
         X_new = X_new.reindex(columns=X_dev.columns)
@@ -135,7 +140,7 @@ def main(config_path: str = "config.yaml"):
 
         assert len(proba) == len(df_new_raw), "rows out must equal rows in"
 
-        out = pd.DataFrame({"id": ids, "probability": proba, "prediction": pred})
+        out = pd.DataFrame({"id": new_ids, "probability": proba, "prediction": pred})
         out_path = config.get("output", {}).get("predictions", "results/predictions.csv")
         Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         out.to_csv(out_path, index=False)
@@ -177,6 +182,15 @@ def main(config_path: str = "config.yaml"):
     print(f"\nScoreboard (runs on the same data and metric; best first)\n{board}")
     report += f"\nScoreboard:\n{board}\n"
 
+    if explain_enabled:
+        explain_dir = os.path.join("results", "explain_demo")
+        explanations = explain_global(pipeline, X_dev, y_dev, cv, config, explain_dir)
+        ids_dev = ids.loc[X_dev.index]
+        rows = X_dev[ids_dev.isin(explain_ids).to_numpy()]
+        rows.index = ids_dev.loc[rows.index].to_numpy()
+        explanations += explain_rows(pipeline, X_dev, rows, config, explain_dir)
+        print(explanations)
+        print(sorted(os.listdir(explain_dir)))
     fold_cols = [c for c in same.columns if c.startswith("fold_")]
     others = same[same["run"] != run].dropna(subset=fold_cols)
     if len(others):

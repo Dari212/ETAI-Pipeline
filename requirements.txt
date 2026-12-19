@@ -6,3 +6,6 @@ ipykernel>=7.0,<8.0
 category-encoders >= 2.11
 optuna >= 4.0
 matplotlib>=3.7
+shap >= 0.42
+lime >= 0.2
+matplotlib>=3.7
